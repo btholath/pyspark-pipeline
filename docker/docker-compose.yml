@@ -1,0 +1,81 @@
+# ============================================================================
+# FILE: docker/docker-compose.yml
+# ============================================================================
+---
+version: '3.8'
+
+services:
+  spark-master:
+    image: pyspark-pipeline:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: spark-master
+    hostname: spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+    ports:
+      - "8080:8080"  # Spark Master Web UI
+      - "7077:7077"  # Spark Master
+      - "4040:4040"  # Spark Application UI
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+      - ../config:/app/config
+    networks:
+      - spark-network
+
+  spark-worker-1:
+    image: pyspark-pipeline:latest
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=2G
+      - SPARK_WORKER_CORES=2
+    depends_on:
+      - spark-master
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+    networks:
+      - spark-network
+
+  spark-worker-2:
+    image: pyspark-pipeline:latest
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=2G
+      - SPARK_WORKER_CORES=2
+    depends_on:
+      - spark-master
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+    networks:
+      - spark-network
+
+  jupyter:
+    image: pyspark-pipeline:latest
+    container_name: jupyter-notebook
+    command: jupyter lab --ip=0.0.0.0 --allow-root --NotebookApp.token='' --NotebookApp.password=''
+    ports:
+      - "8888:8888"
+    volumes:
+      - ../notebooks:/app/notebooks
+      - ../data:/app/data
+      - ../src:/app/src
+    networks:
+      - spark-network
+    depends_on:
+      - spark-master
+
+networks:
+  spark-network:
+    driver: bridge

@@ -1,0 +1,38 @@
+# ============================================================================
+# FILE: config/dev.yaml
+# ============================================================================
+---
+# Development configuration
+
+spark:
+  app_name: "PySpark Pipeline - Development"
+  master: "local[*]"
+  configs:
+    spark.sql.shuffle.partitions: "10"
+    spark.sql.adaptive.enabled: "true"
+    spark.sql.adaptive.coalescePartitions.enabled: "true"
+    spark.driver.memory: "2g"
+    spark.executor.memory: "2g"
+
+data:
+  customers_path: "data/raw/customers.csv"
+  transactions_path: "data/raw/transactions/"
+  products_path: "data/raw/products.json"
+  output_path: "data/processed/"
+  format: "parquet"
+  
+logging:
+  level: "INFO"
+  file: "logs/pipeline_dev.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+processing:
+  batch_size: 1000
+  max_retries: 3
+  timeout_seconds: 3600
+
+validation:
+  enable_data_quality_checks: true
+  enable_schema_validation: true
+  null_threshold: 0.05
+  outlier_threshold: 1.5
